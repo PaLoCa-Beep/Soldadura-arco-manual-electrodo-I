@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soldeo por arco con electrodo revestido</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#f1f4f7;--card:#fff;--ink:#14202b;--mut:#55636f;--line:#d5dde4;--arc:#0a73c4;--arcsoft:#dcefff;--hot:#c4410c;--steel:#46535f;--slag:#8a8f94;--coat:#b98a4e;--ok:#17803d;--bad:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e151c;--card:#16202a;--ink:#e6edf3;--mut:#9aa8b5;--line:#2b3947;--arc:#5cc4ff;--arcsoft:#173347;--hot:#ff9248;--steel:#6d7c8a;--slag:#a3a9ae;--coat:#c79a5e;--ok:#4cc57a;--bad:#ff8077}}
+:root[data-theme="dark"]{--bg:#0e151c;--card:#16202a;--ink:#e6edf3;--mut:#9aa8b5;--line:#2b3947;--arc:#5cc4ff;--arcsoft:#173347;--hot:#ff9248;--steel:#6d7c8a;--slag:#a3a9ae;--coat:#c79a5e;--ok:#4cc57a;--bad:#ff8077}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",Calibri,Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+h1,h2,h3{font-family:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(2.2rem,6vw,3.8rem);max-width:15em}
+h2{font-size:2rem;margin-bottom:.4rem}h3{font-size:1.3rem;margin-bottom:.3rem}
+p{margin:.4rem 0;max-width:68ch}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--card);border-bottom:1px solid var(--line)}
+nav{max-width:1000px;margin:auto;display:flex;gap:.25rem;overflow-x:auto;padding:.5rem 1rem}
+nav a{color:var(--ink);text-decoration:none;padding:.3rem .8rem;border-radius:99px;white-space:nowrap;font-weight:600;font-size:.95rem}
+nav a:hover,nav a:focus-visible{background:var(--arcsoft);color:var(--arc)}
+main{max-width:1000px;margin:auto;padding:0 1rem}
+section{padding:2.8rem 0 .5rem}
+.lead{font-size:1.15rem;color:var(--mut)}
+.grid{display:grid;grid-template-columns:3fr 2fr;gap:1.2rem;align-items:start;margin-top:1.2rem}
+@media(max-width:760px){.grid,.two{grid-template-columns:1fr!important}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem}
+.panel{border-left:4px solid var(--arc);border-radius:6px 14px 14px 6px;min-height:8rem}
+svg{width:100%;height:auto;display:block}
+svg [data-k]{cursor:pointer;stroke:transparent;stroke-width:3;transition:stroke .15s}
+svg [data-k].on{stroke:var(--arc)}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem}
+.chip,.tab{font:inherit;font-weight:600;font-size:.95rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:.35rem .9rem;cursor:pointer}
+.chip[aria-pressed="true"],.tab[aria-selected="true"]{background:var(--arc);border-color:var(--arc);color:var(--bg)}
+:focus-visible{outline:3px solid var(--arc);outline-offset:2px}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0 .6rem}
+ul{padding-left:1.2rem;margin:.4rem 0}li{margin:.3rem 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1.2rem}
+.tool label{display:block;font-weight:600;margin-top:.6rem}
+.tool input[type=number]{font:inherit;width:5.5rem;padding:.3rem .5rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.tool input[type=range]{width:100%;accent-color:var(--arc)}
+.big{font:700 2.4rem/1 "Barlow Semi Condensed",Arial,sans-serif;color:var(--arc);margin:.5rem 0}
+.bar{display:flex;height:2rem;border-radius:8px;overflow:hidden;margin:.6rem 0;font-weight:600;font-size:.9rem}
+.bar span{display:flex;align-items:center;justify-content:center;transition:width .2s}
+.on-t{background:var(--hot);color:#fff}.off-t{background:var(--line);color:var(--ink)}
+.check label{display:flex;gap:.6rem;align-items:flex-start;padding:.35rem 0;cursor:pointer}
+.check input{margin-top:.35rem;width:1.1rem;height:1.1rem;accent-color:var(--ok)}
+.q{margin:1rem 0;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+.q button{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.5rem .8rem;margin:.35rem 0;cursor:pointer}
+.q button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.q button.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.fb{font-size:.95rem;color:var(--mut);min-height:1.2em}
+a.v{display:block;padding:.7rem 1rem;border:1px solid var(--line);border-radius:10px;margin:.5rem 0;color:var(--ink);text-decoration:none;background:var(--card)}
+a.v:hover{border-color:var(--arc)}
+footer{max-width:1000px;margin:3rem auto 2rem;padding:0 1rem;color:var(--mut);font-size:.9rem}
+.theme{margin-left:auto;font:inherit;border:0;background:none;color:var(--ink);cursor:pointer;padding:.3rem .6rem}
+</style>
+</head>
+<body>
+<header><nav>
+<a href="#proceso">El proceso</a><a href="#equipo">El equipo</a><a href="#fuentes">Fuentes de energía</a><a href="#calculos">Calculadoras</a><a href="#seguridad">Seguridad</a><a href="#test">Test</a><a href="#videos">Vídeos</a>
+<button class="theme" id="theme" aria-label="Cambiar entre tema claro y oscuro">Claro/oscuro</button>
+</nav></header>
+<main>
+<section id="proceso">
+<h1>Soldeo por arco con electrodo revestido</h1>
+<p class="lead">Se conoce como proceso 111 en la norma UNE-EN y como SMAW en la AWS. Toca las partes del dibujo para ver qué hace cada una.</p>
+<div class="grid">
+<div class="card">
+<svg viewBox="0 0 560 300" role="img" aria-label="Corte del arco: electrodo, gases, baño de fusión, escoria y metal base">
+<rect data-k="base" x="40" y="210" width="480" height="60" rx="4" fill="var(--steel)"/>
+<path d="M40 210V198Q170 190 300 200V210Z" fill="var(--hot)" opacity=".75"/>
+<path data-k="escoria" d="M40 198Q170 188 300 198V190Q170 178 40 190Z" fill="var(--slag)"/>
+<ellipse data-k="gas" cx="332" cy="165" rx="64" ry="50" fill="var(--arc)" opacity=".2"/>
+<ellipse data-k="bano" cx="318" cy="205" rx="36" ry="9" fill="var(--hot)"/>
+<rect data-k="rev" x="320" y="20" width="24" height="140" rx="3" fill="var(--coat)"/>
+<rect data-k="nucleo" x="329" y="8" width="6" height="172" fill="#cfd6dc"/>
+<circle cx="332" cy="188" r="11" fill="#fff" opacity=".9"/>
+<g data-k="gotas" fill="var(--hot)"><circle cx="325" cy="197" r="3.5"/><circle cx="339" cy="200" r="3.5"/><circle cx="332" cy="206" r="3.5"/></g>
+<path d="M420 120h70m0 0-12-8m12 8-12 8" stroke="var(--mut)" stroke-width="2" fill="none"/>
+<text x="425" y="108" fill="var(--mut)" font-size="14">Avance</text>
+</svg>
+<div class="chips" id="chips1"></div>
+</div>
+<div class="card panel" id="panel1" aria-live="polite"></div>
+</div>
+<div class="card" style="margin-top:1.2rem">
+<h3>Resumen en cuatro pasos</h3>
+<ul><li>Salta un arco eléctrico entre el electrodo y la pieza.</li><li>El calor funde el metal base y el núcleo del electrodo: forman el baño de fusión.</li><li>El revestimiento se funde y se quema: da escoria y gases que protegen el baño.</li><li>Al enfriarse queda el cordón. Cuando se acaba el electrodo, se corta el arco y se cambia.</li></ul>
+</div>
+<div class="tabs" id="tabs1" role="tablist"></div>
+<div class="card" id="tabp1"></div>
+</section>
+
+<section id="equipo">
+<h2>Una instalación completa</h2>
+<p class="lead">Seis elementos cierran el circuito. Toca cada uno.</p>
+<div class="grid">
+<div class="card">
+<svg viewBox="0 0 560 300" role="img" aria-label="Circuito de soldeo: fuente, cables, pinza, masa y pieza">
+<rect data-k="fuente" x="30" y="70" width="120" height="110" rx="10" fill="var(--steel)"/>
+<text x="90" y="132" text-anchor="middle" fill="#fff" font-size="15">Fuente</text>
+<path data-k="cable" d="M150 95H330V40H400M150 160H260V225H300" fill="none" stroke="var(--hot)" stroke-width="7"/>
+<rect data-k="pinza" x="395" y="25" width="90" height="30" rx="8" fill="var(--coat)"/>
+<rect x="470" y="35" width="70" height="8" fill="#cfd6dc"/>
+<path d="M538 43v110" stroke="#cfd6dc" stroke-width="8"/>
+<circle cx="538" cy="170" r="9" fill="var(--arc)" opacity=".8"/>
+<rect data-k="pieza" x="300" y="195" width="240" height="40" rx="4" fill="var(--slag)"/>
+<rect data-k="masa" x="296" y="205" width="34" height="30" rx="6" fill="var(--hot)"/>
+</svg>
+<div class="chips" id="chips2"></div>
+</div>
+<div class="card panel" id="panel2" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="fuentes">
+<h2>Fuentes de energía</h2>
+<p>La red da alta tensión y poca intensidad. Para soldar hace falta lo contrario: baja tensión (el arco se ceba entre 45 y 100 V) y mucha intensidad. Esa adaptación es el trabajo de la fuente.</p>
+<div class="tabs" id="tabs2" role="tablist"></div>
+<div class="card" id="tabp2"></div>
+<div class="card" style="margin-top:1.2rem">
+<h3>Característica descendente</h3>
+<p>En soldeo manual la fuente debe dar una intensidad casi constante aunque cambie la longitud del arco, algo inevitable a mano. Dos valores clave: la <b>tensión de vacío</b> (V₀), la máxima en los bornes sin soldar, y la <b>intensidad de cortocircuito</b> (Icc), la que da la máquina al cebar. Con el arco cebado se trabaja a unos 20–40 V.</p>
+</div>
+</section>
+
+<section id="calculos">
+<h2>Calculadoras para practicar</h2>
+<div class="two">
+<div class="card tool">
+<h3>Transformador</h3>
+<p>Cambia los datos y mira qué sale por el secundario.</p>
+<label>Tensión del primario V₁ (V) <input type="number" id="v1" value="220" min="1"></label>
+<label>Espiras del primario N₁ <input type="number" id="n1" value="9" min="1"></label>
+<label>Espiras del secundario N₂ <input type="number" id="n2" value="3" min="1"></label>
+<div class="big" id="v2out"></div>
+<p id="i2out"></p>
+</div>
+<div class="card tool">
+<h3>Factor de marcha</h3>
+<label for="fm">Factor de marcha de la fuente: <b id="fmv"></b></label>
+<input type="range" id="fm" min="20" max="100" step="5" value="60">
+<div class="bar" id="fmbar"></div>
+<p id="fmout"></p>
+<p>Con electrodos revestidos basta un 60 %: paras para cambiar de electrodo y quitar la escoria.</p>
+</div>
+</div>
+<div class="card tool" style="margin-top:1.2rem">
+<h3>Cable de soldeo</h3>
+<label for="amp">Intensidad de soldeo: <b id="ampv"></b></label>
+<input type="range" id="amp" min="40" max="600" step="5" value="150">
+<div class="big" id="cabout"></div>
+<p>La sección se mide en mm² de cobre, sin contar el recubrimiento. Un cable corto de sección se calienta.</p>
+</div>
+</section>
+
+<section id="seguridad">
+<h2>Seguridad y mantenimiento</h2>
+<div class="two">
+<div class="card check">
+<h3>Antes de soldar, revisa</h3>
+<div id="chk"></div>
+<p><b id="chkp"></b></p>
+</div>
+<div class="card">
+<h3>Protege tus ojos</h3>
+<p>Usa pantalla con cristal oscuro inactínico homologado CE. El tono depende de la intensidad: consulta la tabla de tu tema.</p>
+<p>Delante lleva un cristal transparente que lo protege de las proyecciones. Las caretas automáticas se oscurecen al cebar el arco.</p>
+<h3 style="margin-top:1rem">Limpieza del cordón</h3>
+<p>La piqueta quita la escoria y el cepillo termina la limpieza: de acero inoxidable o latón, según el material.</p>
+</div>
+</div>
+</section>
+
+<section id="test">
+<h2>Comprueba lo que sabes</h2>
+<div class="card" id="quiz"></div>
+</section>
+
+<section id="videos">
+<h2>Vídeos para ver el proceso</h2>
+<p>Esta página no puede incrustar vídeos, así que estos enlaces abren búsquedas en YouTube en otra pestaña.</p>
+<div id="vids"></div>
+</section>
+</main>
+<footer>Basado en los apuntes «Soldadura en atmósfera natural» de 1.º de Grado Medio de Soldadura y Calderería. Material de estudio, no sustituye a tu profesor ni a las normas de seguridad del taller.</footer>
+<script>
+const $=id=>document.getElementById(id);
+function explorer(svgSel,chips,panel,d){
+const keys=Object.keys(d),svg=document.querySelector(svgSel);
+chips.innerHTML=keys.map(k=>`<button class="chip" data-k="${k}">${d[k][0]}</button>`).join("");
+function sel(k){svg.querySelectorAll("[data-k]").forEach(e=>e.classList.toggle("on",e.dataset.k===k));
+chips.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.k===k));
+panel.innerHTML=`<h3>${d[k][0]}</h3><p>${d[k][1]}</p>`}
+svg.addEventListener("click",e=>{const t=e.target.closest("[data-k]");if(t)sel(t.dataset.k)});
+chips.addEventListener("click",e=>{const t=e.target.closest(".chip");if(t)sel(t.dataset.k)});
+sel(keys[0])}
+function tabs(bar,body,d){
+const keys=Object.keys(d);
+bar.innerHTML=keys.map(k=>`<button class="tab" role="tab" data-k="${k}">${k}</button>`).join("");
+function sel(k){bar.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k));body.innerHTML=d[k]}
+bar.addEventListener("click",e=>{const t=e.target.closest(".tab");if(t)sel(t.dataset.k)});
+sel(keys[0])}
+
+explorer("#proceso svg",$("chips1"),$("panel1"),{
+nucleo:["Núcleo del electrodo","Varilla metálica que conduce la corriente. Se funde en gotas y pasa a formar parte de la unión: es el metal de aportación."],
+rev:["Revestimiento","Al quemarse genera gases y escoria que protegen el baño. También puede aportar elementos de aleación que mejoran el metal depositado."],
+gas:["Gases de protección","Salen de la combustión del revestimiento y envuelven el arco y el baño, apartándolos de los contaminantes de la atmósfera."],
+escoria:["Escoria","Capa líquida que flota sobre el baño y luego se solidifica. Hay que retirarla con la piqueta antes de seguir."],
+gotas:["Gotas de metal","El núcleo fundido cae en pequeñas gotas hacia el baño de fusión."],
+bano:["Baño de fusión","Metal base y metal de aportación fundidos juntos. Al solidificar forman el cordón de soldadura."],
+base:["Metal base","Las piezas que se quieren unir. El arco salta entre el electrodo y ellas."]});
+
+tabs($("tabs1"),$("tabp1"),{
+"Ventajas":"<ul><li>Equipo sencillo y no muy caro.</li><li>El electrodo aporta el metal y la protección: no hace falta gas auxiliar ni fundente.</li><li>Menos sensible al viento que los procesos con gas, aunque conviene protegerse de corrientes de aire y lluvia.</li><li>Sirve en cualquier posición, en locales cerrados o al aire libre, y en zonas de poca accesibilidad.</li><li>Sin agua de refrigeración ni botellas: se puede trabajar lejos de la fuente.</li><li>Espesores en general mayores de 2 mm y la mayoría de metales y aleaciones de uso normal.</li></ul>",
+"Limitaciones":"<ul><li>Es lento: baja tasa de deposición y hay que retirar la escoria.</li><li>Exige mucha habilidad: la fuente de calor y el metal de aportación no son independientes.</li><li>No vale para metales de bajo punto de fusión (plomo, estaño, cinc y sus aleaciones).</li><li>Tampoco para metales muy sensibles a la oxidación (titanio, circonio, tantalio, niobio).</li><li>No se aplica por debajo de 2 mm y no resulta productivo por encima de 38 mm.</li></ul>",
+"Dónde se usa":"<ul><li>Soldaduras de producción corta, mantenimiento, reparación y construcciones a pie de obra.</li><li>Lo más habitual son espesores de 3 a 38 mm.</li><li>Aceros al carbono, aleados e inoxidables, fundiciones, aluminio, cobre, níquel y sus aleaciones.</li><li>Construcción naval, tanques y esferas, puentes, recipientes a presión, calderas, refinerías y tuberías.</li><li>Se combina con otros procesos: en tubería, la raíz con TIG y el relleno con electrodo revestido.</li></ul>"});
+
+explorer("#equipo svg",$("chips2"),$("panel2"),{
+fuente:["Fuente de energía","Transforma o convierte la corriente de la red (220–380 V) en baja tensión y alta intensidad. Regula la intensidad del arco."],
+cable:["Cables de soldeo","Llevan la corriente. La sección debe ir de acuerdo con la intensidad y el diámetro del electrodo, o se recalientan."],
+pinza:["Pinza portaelectrodos","Sujeta el electrodo y le transmite la corriente. Una conexión defectuosa se sobrecalienta y se deteriora."],
+masa:["Masa","Pinza y cable que cierran el circuito en la pieza. Deben ir bien prietos y con contacto firme: si no, el arco se vuelve inestable."],
+pieza:["Pieza de trabajo","Forma parte del circuito: la corriente entra por el electrodo, salta el arco y vuelve por la masa."]});
+
+tabs($("tabs2"),$("tabp2"),{
+"Transformador":"<p>Entra corriente alterna y sale alterna: solo cambia tensión e intensidad. Es barato y de mantenimiento simple, pero el arco es menos estable y no admite todos los electrodos.</p><p>La intensidad se regula por clavijas (más o menos espiras) o de forma continua con un shunt magnético.</p>",
+"Rectificador":"<p>Un transformador más diodos, que dejan pasar la corriente en un solo sentido: sale corriente continua. Da un arco suave y un cordón de gran calidad, y sirve con todo tipo de electrodos, inoxidable y no férricos. Es más caro. Se conecta trifásico porque rectifica mejor.</p>",
+"Convertidor":"<p>Un motor acoplado a una dinamo da corriente continua, pero es caro y ruidoso, y casi no se usa. El grupo electrógeno (motor de gasolina o gasóleo con dinamo o alternador) se emplea a pie de obra, donde no hay red eléctrica.</p>",
+"Inversor":"<p>Rectifica la red, la convierte en alterna de muy alta frecuencia (más de 30 kHz), la transforma y la vuelve a rectificar. Con esa frecuencia el transformador es mucho más pequeño, así que el equipo pesa poco. Además la intensidad cambia casi al instante.</p>"});
+
+function calcT(){const v1=+$("v1").value,n1=+$("n1").value,n2=+$("n2").value;
+if(!(v1>0&&n1>0&&n2>0)){$("v2out").textContent="Pon valores mayores que 0";$("i2out").textContent="";return}
+$("v2out").textContent="V₂ = "+(v1*n2/n1).toFixed(1).replace(".",",")+" V";
+const r=n1/n2;$("i2out").textContent="La intensidad del secundario es "+r.toFixed(2).replace(".",",")+" veces la del primario, porque la potencia (V × I) se mantiene."}
+["v1","n1","n2"].forEach(i=>$(i).addEventListener("input",calcT));calcT();
+function calcF(){const x=+$("fm").value;$("fmv").textContent=x+" %";
+$("fmbar").innerHTML=`<span class="on-t" style="width:${x}%">${x/10} min</span>`+(x<100?`<span class="off-t" style="width:${100-x}%">${(10-x/10).toFixed(1).replace(".",",").replace(",0","")} min</span>`:"");
+$("fmout").textContent=x==100?"Puede trabajar sin descanso: es lo que piden los procesos automáticos.":"De cada 10 minutos puedes soldar "+x/10+" y la máquina necesita descansar el resto para no sobrecalentarse."}
+$("fm").addEventListener("input",calcF);calcF();
+const cab=[[85,16],[130,25],[200,35],[280,50],[400,70],[550,90]];
+function calcC(){const a=+$("amp").value;$("ampv").textContent=a+" A";const c=cab.find(x=>x[0]>=a);
+$("cabout").textContent=c?"Cable de "+c[1]+" mm² (hasta "+c[0]+" A)":"Más de 550 A: consulta al fabricante"}
+$("amp").addEventListener("input",calcC);calcC();
+
+const items=["Las conexiones están bien ajustadas","El equipo está aislado del agua","No fuerzo los mandos de regulación","No dejo el electrodo en la pinza si no voy a soldar","Si uso un generador, la tensión de la red y la de entrada coinciden","Tengo las manos secas","La fuente tiene toma de tierra","Al acabar, desconecto de la red"];
+$("chk").innerHTML=items.map((t,i)=>`<label><input type="checkbox" data-i="${i}">${t}</label>`).join("")+"<p>Si se incendia una fuente de energía: desconecta de la red y usa extintor de polvo seco. Nunca agua.</p>";
+function chkU(){const n=document.querySelectorAll("#chk input:checked").length;$("chkp").textContent=n+" de "+items.length+" comprobaciones"+(n==items.length?". Todo listo para soldar con seguridad.":".")}
+$("chk").addEventListener("change",chkU);chkU();
+
+const Q=[
+["¿Qué protege el baño de fusión de la atmósfera?",["El gas de una botella","Los gases y la escoria del revestimiento","El agua de refrigeración"],1,"El revestimiento, al quemarse, da gases y escoria. Por eso no hace falta gas auxiliar."],
+["Un transformador tiene 9 espiras y 220 V en el primario y 3 espiras en el secundario. ¿Qué tensión sale?",["73 V","660 V","24 V"],0,"V₂ = 220 × 3 / 9 = 73 V. La intensidad sube al triple."],
+["Una fuente con factor de marcha del 60 %, ¿cuántos minutos puede soldar cada 10?",["4","6","10"],1,"60 % de 10 minutos son 6 de soldeo y 4 de descanso."],
+["¿Qué característica debe tener la fuente en soldeo manual?",["Descendente (intensidad casi constante)","Horizontal (tensión constante)","Ninguna en particular"],0,"Así, al variar la longitud del arco a mano, la intensidad casi no cambia."],
+["Se incendia una fuente de energía. ¿Qué haces?",["Echo agua","Desconecto de la red y uso polvo seco","Sigo soldando y espero"],1,"Nunca agua: hay riesgo de reacción o explosión al contacto."],
+["¿Con qué espesores se aplica en general este proceso?",["Menores de 2 mm","Mayores de 2 mm","Solo mayores de 38 mm"],1,"En general por encima de 2 mm, y no es productivo por encima de 38 mm."]];
+let sc=0,ans=0;
+$("quiz").innerHTML=Q.map((q,i)=>`<div class="q" data-i="${i}"><b>${q[0]}</b>${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join("")}<div class="fb"></div></div>`).join("")+'<h3 id="score"></h3>';
+$("quiz").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.closest(".q");if(d.dataset.done)return;d.dataset.done=1;
+const q=Q[d.dataset.i],j=+b.dataset.j;ans++;if(j==q[2])sc++;
+d.querySelectorAll("button").forEach((x,k)=>{x.disabled=true;if(k==q[2])x.classList.add("ok");else if(x==b)x.classList.add("no")});
+d.querySelector(".fb").textContent=(j==q[2]?"Correcto. ":"No es esa. ")+q[3];
+if(ans==Q.length)$("score").textContent="Has acertado "+sc+" de "+Q.length+(sc==Q.length?". Perfecto.":". Repasa las secciones de arriba y vuelve a intentarlo.")});
+
+const vq=[["Soldadura con electrodo revestido paso a paso","soldadura electrodo revestido SMAW"],["Cómo funciona un transformador de soldadura","transformador de soldadura funcionamiento"],["Equipos inverter de soldadura","soldadora inverter cómo funciona"],["Cómo cebar el arco y quitar la escoria","cebar arco electrodo revestido escoria"]];
+$("vids").innerHTML=vq.map(v=>`<a class="v" href="https://www.youtube.com/results?search_query=${encodeURIComponent(v[1])}" target="_blank" rel="noopener">${v[0]}</a>`).join("");
+
+(function(){let t=null;try{t=localStorage.getItem("th")}catch(e){}
+if(t)document.documentElement.dataset.theme=t;
+$("theme").addEventListener("click",()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+d.dataset.theme=dark?"light":"dark";try{localStorage.setItem("th",d.dataset.theme)}catch(e){}})})();
+</script>
+</body>
+</html>
